@@ -3,6 +3,7 @@ package com.abc.order_management.controller;
 import com.abc.order_management.dto.ProductRequest;
 import com.abc.order_management.dto.ProductResponse;
 import com.abc.order_management.service.ProductService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,7 +18,7 @@ public class ProductController {
     private final ProductService productService;
 
     @PostMapping
-    public ResponseEntity<ProductResponse> create(@RequestBody ProductRequest productRequest) {
+    public ResponseEntity<ProductResponse> create(@Valid @RequestBody ProductRequest productRequest) {
 
         ProductResponse created =  productService.create(productRequest);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
@@ -33,7 +34,7 @@ public class ProductController {
         return productService.getById(id);
     }
     @PutMapping("/{id}")
-    public ProductResponse update(@PathVariable Long id , @RequestBody ProductRequest productRequest) {
+    public ProductResponse update(@PathVariable Long id , @Valid @RequestBody ProductRequest productRequest) {
 
         return productService.update(id, productRequest);
     }
