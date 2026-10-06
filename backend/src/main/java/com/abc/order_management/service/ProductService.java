@@ -3,6 +3,8 @@ package com.abc.order_management.service;
 import com.abc.order_management.dto.ProductRequest;
 import com.abc.order_management.dto.ProductResponse;
 import com.abc.order_management.entity.Product;
+import com.abc.order_management.exception.DuplicateResourceException;
+import com.abc.order_management.exception.ResourceNotFoundException;
 import com.abc.order_management.repository.ProductRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -15,6 +17,11 @@ public class ProductService {
     private final ProductRepository productRepository;
 
     public ProductResponse create(ProductRequest req) {
+
+        if(productRepository.existsByName(req.getName())) {
+            throw new DuplicateResourceException("Product with name " + req.getName() + " already exists");
+        }
+
         Product product = Product.builder()
                 .name(req.getName())
                 .description(req.getDescription())
@@ -37,6 +44,9 @@ public class ProductService {
 
     public ProductResponse update(Long id, ProductRequest req) {
         Product product = findOrThrow(id);
+        if(!product.getName().equals(req.getName()) && productRepository.existsByName(req.getName())) {
+            throw new DuplicateResourceException("Product with name " + req.getName() + " already exists");
+        }
         product.setName(req.getName());
         product.setDescription(req.getDescription());
         product.setPrice(req.getPrice());
@@ -52,7 +62,7 @@ public class ProductService {
 
     private Product findOrThrow(Long id) {
         return productRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Product not found: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found: " + id));
     }
 
 
