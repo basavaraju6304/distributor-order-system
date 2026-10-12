@@ -8,6 +8,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import com.abc.order_management.dto.PageResponse;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
@@ -24,9 +26,19 @@ public class ProductController {
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
+//    @GetMapping
+//    public List<ProductResponse> getAll() {
+//        return productService.getAll();
+//    }
+
     @GetMapping
-    public List<ProductResponse> getAll() {
-        return productService.getAll();
+    public PageResponse<ProductResponse> getAll(
+            @RequestParam(defaultValue = "") String search,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction) {
+        return productService.search(search, page, size, sortBy, direction);
     }
 
     @GetMapping("/{id}")

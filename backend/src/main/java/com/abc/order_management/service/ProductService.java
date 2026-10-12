@@ -8,6 +8,13 @@ import com.abc.order_management.exception.ResourceNotFoundException;
 import com.abc.order_management.repository.ProductRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import com.abc.order_management.dto.PageResponse;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+
+import java.util.Set;
 
 import java.util.List;
 
@@ -15,6 +22,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ProductService {
     private final ProductRepository productRepository;
+    private static final Set<String> SORT_FIELDS = Set.of("id", "name", "price");
 
     public ProductResponse create(ProductRequest req) {
 
@@ -58,6 +66,24 @@ public class ProductService {
         Product product = findOrThrow(id);
         product.setActive(false);
         productRepository.save(product);
+    }
+
+    public PageResponse<ProductResponse> search(String search, int page, int size,
+                                                String sortBy, String direction) {
+        String field = SORT_FIELDS.contains(sortBy) ? sortBy : "id";
+        Sort sort = "desc".equalsIgnoreCase(direction)
+                ? Sort.by(field).descending()
+                : Sort.by(field).ascending();
+
+        Pageable pageable = PageRequest.of(
+                Math.max(page, 0),
+                Math.min(Math.max(size, 1), 50),
+                sort);
+
+        Page<Product> result =
+                productRepository.findByActiveTrueAndNameContainingIgnoreCase(search, pageable);
+
+        return PageResponse.from(result.map(this::toResponse));
     }
 
     private Product findOrThrow(Long id) {

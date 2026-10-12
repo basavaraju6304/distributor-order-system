@@ -20,6 +20,11 @@ import com.abc.order_management.exception.InvalidStatusTransitionException;
 
 import java.math.BigDecimal;
 import java.util.List;
+import com.abc.order_management.dto.PageResponse;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 @Service
 @RequiredArgsConstructor
@@ -107,6 +112,36 @@ public class OrderService {
 
         order.setStatus(newStatus);
         return toResponse(order);
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<OrderResponse> searchAll(OrderStatus status, int page, int size) {
+        Pageable pageable = newestFirst(page, size);
+        Page<Order> result = (status == null)
+                ? orderRepository.findAll(pageable)
+                : orderRepository.findByStatus(status, pageable);
+        return PageResponse.from(result.map(this::toResponse));
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<OrderResponse> searchByDistributor(Long distributorId,
+                                                           OrderStatus status,
+                                                           int page, int size) {
+        if (!distributorRepository.existsById(distributorId)) {
+            throw new ResourceNotFoundException("Distributor not found: " + distributorId);
+        }
+        Pageable pageable = newestFirst(page, size);
+        Page<Order> result = (status == null)
+                ? orderRepository.findByDistributorId(distributorId, pageable)
+                : orderRepository.findByDistributorIdAndStatus(distributorId, status, pageable);
+        return PageResponse.from(result.map(this::toResponse));
+    }
+
+    private Pageable newestFirst(int page, int size) {
+        return PageRequest.of(
+                Math.max(page, 0),
+                Math.min(Math.max(size, 1), 50),
+                Sort.by("createdAt").descending());
     }
 
     private OrderResponse toResponse(Order order) {
