@@ -4,27 +4,26 @@ import com.abc.order_management.dto.OrderItemRequest;
 import com.abc.order_management.dto.OrderItemResponse;
 import com.abc.order_management.dto.OrderRequest;
 import com.abc.order_management.dto.OrderResponse;
+import com.abc.order_management.dto.PageResponse;
 import com.abc.order_management.entity.Distributor;
 import com.abc.order_management.entity.Order;
 import com.abc.order_management.entity.OrderItem;
+import com.abc.order_management.entity.OrderStatus;
 import com.abc.order_management.entity.Product;
+import com.abc.order_management.exception.InvalidStatusTransitionException;
 import com.abc.order_management.exception.ResourceNotFoundException;
 import com.abc.order_management.repository.DistributorRepository;
 import com.abc.order_management.repository.OrderRepository;
 import com.abc.order_management.repository.ProductRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import com.abc.order_management.entity.OrderStatus;
-import com.abc.order_management.exception.InvalidStatusTransitionException;
-
-import java.math.BigDecimal;
-import java.util.List;
-import com.abc.order_management.dto.PageResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
 
 @Service
 @RequiredArgsConstructor
@@ -35,11 +34,8 @@ public class OrderService {
     private final ProductRepository productRepository;
 
     @Transactional
-    public OrderResponse placeOrder(OrderRequest request) {
-        Distributor distributor = distributorRepository.findById(request.getDistributorId())
-                .filter(Distributor::isActive)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Distributor not found: " + request.getDistributorId()));
+    public OrderResponse placeOrder(String username, OrderRequest request) {
+        Distributor distributor = distributorOf(username);
 
         Order order = Order.builder()
                 .distributor(distributor)
@@ -68,22 +64,12 @@ public class OrderService {
     }
 
     @Transactional(readOnly = true)
-    public List<OrderResponse> getAll() {
-        return orderRepository.findAllByOrderByCreatedAtDesc()
-                .stream()
-                .map(this::toResponse)
-                .toList();
-    }
-
-    @Transactional(readOnly = true)
-    public List<OrderResponse> getByDistributor(Long distributorId) {
-        if (!distributorRepository.existsById(distributorId)) {
-            throw new ResourceNotFoundException("Distributor not found: " + distributorId);
-        }
-        return orderRepository.findByDistributorIdOrderByCreatedAtDesc(distributorId)
-                .stream()
-                .map(this::toResponse)
-                .toList();
+    public PageResponse<OrderResponse> searchAll(OrderStatus status, int page, int size) {
+        Pageable pageable = newestFirst(page, size);
+        Page<Order> result = (status == null)
+                ? orderRepository.findAll(pageable)
+                : orderRepository.findByStatus(status, pageable);
+        return PageResponse.from(result.map(this::toResponse));
     }
 
     @Transactional(readOnly = true)
@@ -94,7 +80,19 @@ public class OrderService {
     }
 
     @Transactional(readOnly = true)
-    public OrderResponse getForDistributor(Long orderId, Long distributorId) {
+    public PageResponse<OrderResponse> searchMine(String username, OrderStatus status,
+                                                  int page, int size) {
+        Long distributorId = distributorOf(username).getId();
+        Pageable pageable = newestFirst(page, size);
+        Page<Order> result = (status == null)
+                ? orderRepository.findByDistributorId(distributorId, pageable)
+                : orderRepository.findByDistributorIdAndStatus(distributorId, status, pageable);
+        return PageResponse.from(result.map(this::toResponse));
+    }
+
+    @Transactional(readOnly = true)
+    public OrderResponse getMine(String username, Long orderId) {
+        Long distributorId = distributorOf(username).getId();
         Order order = orderRepository.findByIdAndDistributorId(orderId, distributorId)
                 .orElseThrow(() -> new ResourceNotFoundException("Order not found: " + orderId));
         return toResponse(order);
@@ -114,27 +112,11 @@ public class OrderService {
         return toResponse(order);
     }
 
-    @Transactional(readOnly = true)
-    public PageResponse<OrderResponse> searchAll(OrderStatus status, int page, int size) {
-        Pageable pageable = newestFirst(page, size);
-        Page<Order> result = (status == null)
-                ? orderRepository.findAll(pageable)
-                : orderRepository.findByStatus(status, pageable);
-        return PageResponse.from(result.map(this::toResponse));
-    }
-
-    @Transactional(readOnly = true)
-    public PageResponse<OrderResponse> searchByDistributor(Long distributorId,
-                                                           OrderStatus status,
-                                                           int page, int size) {
-        if (!distributorRepository.existsById(distributorId)) {
-            throw new ResourceNotFoundException("Distributor not found: " + distributorId);
-        }
-        Pageable pageable = newestFirst(page, size);
-        Page<Order> result = (status == null)
-                ? orderRepository.findByDistributorId(distributorId, pageable)
-                : orderRepository.findByDistributorIdAndStatus(distributorId, status, pageable);
-        return PageResponse.from(result.map(this::toResponse));
+    private Distributor distributorOf(String username) {
+        return distributorRepository.findByUserUsername(username)
+                .filter(Distributor::isActive)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Distributor not found for user: " + username));
     }
 
     private Pageable newestFirst(int page, int size) {
