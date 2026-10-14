@@ -1,21 +1,36 @@
-import { useEffect, useState } from "react";
-import axios from "axios";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import LoginPage from "./pages/LoginPage";
+import { useAuth } from "./context/AuthContext";
 
-function App() {
-  const [message, setMessage] = useState("Loading...");
+function TempHome(props) {
+  const { auth, logout } = useAuth();
 
-  useEffect(() => {
-    axios
-      .get("http://localhost:8080/api/healthTest")
-      .then((res) => setMessage(String(res.data)))
-      .catch((err) => setMessage("Failed: " + err.message));
-  }, []);
+  if (auth === null) {
+    return <Navigate to="/login" replace />;
+  }
 
   return (
-    <div style={{ padding: 24 }}>
-      <h1>Order Management</h1>
-      <p>Backend says: {message}</p>
+    <div className="page">
+      <h2>{props.title}</h2>
+      <p>
+        Logged in as <b>{auth.username}</b> ({auth.role})
+      </p>
+      <button onClick={logout}>Logout</button>
     </div>
+  );
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Navigate to="/login" replace />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/products" element={<TempHome title="Distributor home" />} />
+        <Route path="/admin" element={<TempHome title="Admin home" />} />
+        <Route path="*" element={<Navigate to="/login" replace />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
 
