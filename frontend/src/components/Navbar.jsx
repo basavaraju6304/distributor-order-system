@@ -23,6 +23,7 @@ function Navbar() {
         {isAdmin && <Link to="/admin">Home</Link>}
         {isAdmin && <Link to="/admin/products">Products</Link>}
         {isAdmin && <Link to="/admin/distributors">Distributors</Link>}
+        {isAdmin && <Link to="/admin/orders">Orders</Link>}
       </div>
       <div className="navbar-right">
         <span>
