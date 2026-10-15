@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 function Navbar() {
@@ -7,9 +8,15 @@ function Navbar() {
     return null;
   }
 
+  const isDistributor = auth.role === "DISTRIBUTOR";
+
   return (
     <div className="navbar">
-      <h3>Order Management</h3>
+      <div className="navbar-left">
+        <h3>Order Management</h3>
+        {isDistributor && <Link to="/products">Products</Link>}
+        {isDistributor && <Link to="/place-order">Place Order</Link>}
+      </div>
       <div className="navbar-right">
         <span>
           {auth.username} ({auth.role})
