@@ -3,6 +3,7 @@ import LoginPage from "./pages/LoginPage";
 import AdminHome from "./pages/AdminHome";
 import AdminProductsPage from "./pages/AdminProductsPage";
 import AdminDistributorsPage from "./pages/AdminDistributorsPage";
+import AdminOrdersPage from "./pages/AdminOrdersPage";
 import ProductsPage from "./pages/ProductsPage";
 import PlaceOrderPage from "./pages/PlaceOrderPage";
 import MyOrdersPage from "./pages/MyOrdersPage";
@@ -65,6 +66,15 @@ function App() {
           element={
             <ProtectedRoute role="ADMIN">
               <AdminDistributorsPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/orders"
+          element={
+            <ProtectedRoute role="ADMIN">
+              <AdminOrdersPage />
             </ProtectedRoute>
           }
         />
