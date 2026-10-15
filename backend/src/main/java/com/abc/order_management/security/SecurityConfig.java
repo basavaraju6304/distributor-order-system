@@ -63,7 +63,9 @@ public class SecurityConfig {
                         .accessDeniedHandler((request, response, e) ->
                                 writeError(response, 403, "You do not have permission to do this")))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/**", "/api/health*", "/error").permitAll()
+                      //  .requestMatchers("/api/auth/**", "/api/health*", "/error").permitAll()
+                        .requestMatchers("/api/auth/**", "/api/health*", "/error",
+                                "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/products/**").hasAnyRole("ADMIN", "DISTRIBUTOR")
                         .requestMatchers("/api/products/**").hasRole("ADMIN")
                         .requestMatchers("/api/distributors/**").hasRole("ADMIN")
