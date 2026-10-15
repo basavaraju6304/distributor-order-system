@@ -16,6 +16,7 @@ function Navbar() {
         <h3>Order Management</h3>
         {isDistributor && <Link to="/products">Products</Link>}
         {isDistributor && <Link to="/place-order">Place Order</Link>}
+        {isDistributor && <Link to="/my-orders">My Orders</Link>}
       </div>
       <div className="navbar-right">
         <span>

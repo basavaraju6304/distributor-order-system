@@ -3,6 +3,7 @@ import LoginPage from "./pages/LoginPage";
 import AdminHome from "./pages/AdminHome";
 import ProductsPage from "./pages/ProductsPage";
 import PlaceOrderPage from "./pages/PlaceOrderPage";
+import MyOrdersPage from "./pages/MyOrdersPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 function App() {
@@ -26,6 +27,15 @@ function App() {
           element={
             <ProtectedRoute role="DISTRIBUTOR">
               <PlaceOrderPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/my-orders"
+          element={
+            <ProtectedRoute role="DISTRIBUTOR">
+              <MyOrdersPage />
             </ProtectedRoute>
           }
         />
