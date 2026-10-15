@@ -9,14 +9,19 @@ function Navbar() {
   }
 
   const isDistributor = auth.role === "DISTRIBUTOR";
+  const isAdmin = auth.role === "ADMIN";
 
   return (
     <div className="navbar">
       <div className="navbar-left">
         <h3>Order Management</h3>
+
         {isDistributor && <Link to="/products">Products</Link>}
         {isDistributor && <Link to="/place-order">Place Order</Link>}
         {isDistributor && <Link to="/my-orders">My Orders</Link>}
+
+        {isAdmin && <Link to="/admin">Home</Link>}
+        {isAdmin && <Link to="/admin/products">Products</Link>}
       </div>
       <div className="navbar-right">
         <span>
