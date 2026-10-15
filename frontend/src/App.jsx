@@ -1,7 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import LoginPage from "./pages/LoginPage";
 import AdminHome from "./pages/AdminHome";
-import DistributorHome from "./pages/DistributorHome";
+import ProductsPage from "./pages/ProductsPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 function App() {
@@ -15,7 +15,7 @@ function App() {
           path="/products"
           element={
             <ProtectedRoute role="DISTRIBUTOR">
-              <DistributorHome />
+              <ProductsPage />
             </ProtectedRoute>
           }
         />
