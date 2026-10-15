@@ -55,3 +55,28 @@
 .page {
   padding: 24px;
 }
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #1976d2;
+  color: #fff;
+  padding: 12px 24px;
+}
+.navbar h3 {
+  margin: 0;
+}
+.navbar-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.navbar button {
+  background: #fff;
+  color: #1976d2;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 4px;
+  cursor: pointer;
+}
