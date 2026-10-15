@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import LoginPage from "./pages/LoginPage";
 import AdminHome from "./pages/AdminHome";
 import AdminProductsPage from "./pages/AdminProductsPage";
+import AdminDistributorsPage from "./pages/AdminDistributorsPage";
 import ProductsPage from "./pages/ProductsPage";
 import PlaceOrderPage from "./pages/PlaceOrderPage";
 import MyOrdersPage from "./pages/MyOrdersPage";
@@ -55,6 +56,15 @@ function App() {
           element={
             <ProtectedRoute role="ADMIN">
               <AdminProductsPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/distributors"
+          element={
+            <ProtectedRoute role="ADMIN">
+              <AdminDistributorsPage />
             </ProtectedRoute>
           }
         />
