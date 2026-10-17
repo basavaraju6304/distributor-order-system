@@ -3,6 +3,7 @@ package com.abc.order_management.security;
 import com.abc.order_management.repository.UserRepository;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;   // NEW
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -31,6 +32,10 @@ public class SecurityConfig {
     private final JwtService jwtService;
     private final UserRepository userRepository;
 
+    // NEW: read the allowed origins text from application.properties
+    @Value("${app.cors.allowed-origins}")
+    private String allowedOrigins;
+
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
@@ -39,7 +44,11 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(List.of("http://localhost:5173"));
+
+        // NEW: split "a,b" into a list of origins (before: only 5173 was written here)
+        String[] origins = allowedOrigins.split(",");
+        config.setAllowedOrigins(List.of(origins));
+
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
 
@@ -63,7 +72,7 @@ public class SecurityConfig {
                         .accessDeniedHandler((request, response, e) ->
                                 writeError(response, 403, "You do not have permission to do this")))
                 .authorizeHttpRequests(auth -> auth
-                      //  .requestMatchers("/api/auth/**", "/api/health*", "/error").permitAll()
+                        //  .requestMatchers("/api/auth/**", "/api/health*", "/error").permitAll()
                         .requestMatchers("/api/auth/**", "/api/health*", "/error",
                                 "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/products/**").hasAnyRole("ADMIN", "DISTRIBUTOR")
