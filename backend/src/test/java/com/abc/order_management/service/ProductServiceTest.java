@@ -1,4 +1,4 @@
-package com.abc.order_management.security;
+package com.abc.order_management.service;
 
 import com.abc.order_management.dto.ProductRequest;
 import com.abc.order_management.dto.ProductResponse;
@@ -6,7 +6,6 @@ import com.abc.order_management.entity.Product;
 import com.abc.order_management.exception.DuplicateResourceException;
 import com.abc.order_management.exception.ResourceNotFoundException;
 import com.abc.order_management.repository.ProductRepository;
-import com.abc.order_management.service.ProductService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
