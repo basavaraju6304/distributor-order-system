@@ -1,0 +1,57 @@
+services:
+
+  # ---------- 1. DATABASE ----------
+  db:
+    image: postgres:18
+    container_name: order-db
+    environment:
+      POSTGRES_DB: order_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}   # CHANGED: value comes from .env
+    ports:
+      # Port 5433 on your laptop (your own PostgreSQL already uses 5432).
+      # Use 5433 in pgAdmin if you want to look inside this database.
+      - "5433:5432"
+    volumes:
+      # Saves database files, so data stays after the container stops
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      # Checks every 5 seconds if the database is ready
+      test: ["CMD-SHELL", "pg_isready -U postgres -d order_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ---------- 2. BACKEND ----------
+  backend:
+    build: ./backend
+    container_name: order-backend
+    depends_on:
+      db:
+        # Start backend only after the database is healthy
+        condition: service_healthy
+    environment:
+      # "db" is the service name above. Containers find each other by this name.
+      DB_URL: jdbc:postgresql://db:5432/order_db
+      DB_USERNAME: postgres
+      DB_PASSWORD: ${POSTGRES_PASSWORD}         # CHANGED: from .env
+      JWT_SECRET: ${JWT_SECRET}                 # CHANGED: from .env
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}         # CHANGED: from .env
+      CORS_ALLOWED_ORIGINS: http://localhost:3000
+      SPRING_PROFILES_ACTIVE: dev
+    ports:
+      - "8080:8080"
+
+  # ---------- 3. FRONTEND ----------
+  frontend:
+    build: ./frontend
+    container_name: order-frontend
+    depends_on:
+      - backend
+    ports:
+      # your laptop port 3000 -> nginx port 80 inside the container
+      - "3000:80"
+
+# Named storage place used by the db service
+volumes:
+  pgdata:
